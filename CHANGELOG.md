@@ -5,6 +5,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.4] - 2026-12-02
+
 ### Fixed
 
 - A class listed in `bodies.never_store` now covers its subclasses, so a panel's own password reset mail (which extends the framework's) is no longer stored.
