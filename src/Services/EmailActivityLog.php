@@ -101,8 +101,7 @@ class EmailActivityLog
      */
     private function bodyOf(Email $message, mixed $notificationClass): ?string
     {
-        if (! config('filagora-logs.bodies.enabled')
-            || (is_string($notificationClass) && in_array($notificationClass, (array) config('filagora-logs.bodies.never_store'), true))) {
+        if (! config('filagora-logs.bodies.enabled') || $this->neverStored($notificationClass)) {
             return null;
         }
 
@@ -113,7 +112,30 @@ class EmailActivityLog
             $text = is_string($html) ? trim(strip_tags(preg_replace('#<(style|script)\b.*?</\1>#is', '', $html) ?? $html)) : '';
         }
 
-        return $text === '' ? null : $text;
+        // Whatever the class, a mail carrying a signed or tokened link is a credential, not a record.
+        if ($text === '' || preg_match('/[?&;](?:signature|token)=/i', $text) === 1) {
+            return null;
+        }
+
+        return $text;
+    }
+
+    /**
+     * A listed class also covers its subclasses: a panel's own mail extends the framework's.
+     */
+    private function neverStored(mixed $notificationClass): bool
+    {
+        if (! is_string($notificationClass)) {
+            return false;
+        }
+
+        foreach ((array) config('filagora-logs.bodies.never_store') as $listed) {
+            if (is_string($listed) && is_a($notificationClass, $listed, true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

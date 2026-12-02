@@ -96,6 +96,39 @@ it('never stores the text of a mail that carries a live link', function () {
         ->and($log->body)->toBeNull();
 });
 
+class SecretLinkSubclassNotification extends SecretLinkNotification {}
+
+it('never stores the text of a mail whose class extends a listed one', function () {
+    enableEmailLogging();
+    mailBodies();
+
+    Notification::route('mail', 'jane@example.test')->notify(new SecretLinkSubclassNotification);
+
+    expect(EmailLog::query()->firstOrFail()->body)->toBeNull();
+});
+
+class UnlistedLinkNotification extends BaseNotification
+{
+    public function via(): array
+    {
+        return ['mail'];
+    }
+
+    public function toMail(): MailMessage
+    {
+        return (new MailMessage)->subject('Reset')->line('Open https://example.test/reset/abc?token=xyz&signature=0123abcd to continue.');
+    }
+}
+
+it('never stores the text of a mail holding a signed or token link, even when its class is not listed', function () {
+    enableEmailLogging();
+    mailBodies();
+
+    Notification::route('mail', 'jane@example.test')->notify(new UnlistedLinkNotification);
+
+    expect(EmailLog::query()->firstOrFail()->body)->toBeNull();
+});
+
 it('leaves the body empty for a message with no text', function () {
     enableEmailLogging();
     mailBodies();
