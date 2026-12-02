@@ -5,6 +5,11 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- A class listed in `bodies.never_store` now covers its subclasses, so a panel's own password reset mail (which extends the framework's) is no longer stored.
+- A message whose text holds a `token=` or `signature=` link is never stored, whatever its class.
+
 ## [0.3.3] - 2026-11-14
 
 ### Changed

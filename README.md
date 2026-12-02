@@ -51,7 +51,8 @@ This package fires no events.
   log keeps each message's text and shows it on the view page and in the privacy export.
   `bodies.never_store` lists the notifications whose text is never kept, because it carries a live
   token or signed link or private content; password reset and email verification are listed, and a
-  site must add its own.
+  site must add its own. A listed class also covers its subclasses, and a message whose text holds a
+  `token=` or `signature=` link is never kept, whatever its class.
 - **Table** (`email_logs`, prefixed `filagora_` by default) matches an existing site's index for
   index, so `php artisan filagora:adopt` accepts it.
 
