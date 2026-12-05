@@ -86,6 +86,9 @@ differs. Publish it with `php artisan vendor:publish --tag=filagora-logs-config`
 Extend through documented contracts, events and registries. Anything not documented
 is `@internal`.
 
+Step-by-step guides: [turn on the email log](docs/turn-on-the-email-log.md) and
+[find and erase a person's logged email](docs/find-and-erase-a-persons-logged-email.md).
+
 ## Testing
 
 ```bash
